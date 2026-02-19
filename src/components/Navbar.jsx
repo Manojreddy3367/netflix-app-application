@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, LogOut, User } from 'lucide-react';
+import { Search, LogOut, User, Home, Tv, Film, TrendingUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useDebounce from '../hooks/useDebounce';
 
-const Navbar = ({ onSearch }) => {
+const Navbar = ({ onSearch, onCategorySelect }) => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [activeCategory, setActiveCategory] = useState('home');
     const debouncedSearchTerm = useDebounce(searchTerm, 500);
     const { logout, user } = useAuth();
     const navigate = useNavigate();
@@ -35,18 +36,34 @@ const Navbar = ({ onSearch }) => {
         navigate('/login');
     };
 
+    const handleCategoryClick = (category) => {
+        setActiveCategory(category);
+        if (onCategorySelect) {
+            onCategorySelect(category);
+        }
+        navigate('/');
+    };
+
     return (
         <nav className={`fixed top-0 w-full z-50 transition-colors duration-300 ${isScrolled ? 'bg-[#141414]' : 'bg-gradient-to-b from-black/80 to-transparent'}`}>
             <div className="px-4 md:px-16 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-8">
                     <Link to="/">
-                        <h1 className="text-red-600 text-3xl font-bold uppercase tracking-widest cursor-pointer">NETFLIX</h1>
+                        <h1 className="text-red-600 text-3xl font-bold uppercase tracking-widest cursor-pointer" onClick={() => handleCategoryClick('home')}>NETFLIX</h1>
                     </Link>
                     <div className="hidden md:flex gap-4 text-sm text-gray-300">
-                        <Link to="/" className="hover:text-white transition">Home</Link>
-                        <span className="hover:text-white transition cursor-pointer">Series</span>
-                        <span className="hover:text-white transition cursor-pointer">Films</span>
-                        <span className="hover:text-white transition cursor-pointer">New & Popular</span>
+                        <button onClick={() => handleCategoryClick('home')} className={`flex items-center gap-1 ${activeCategory === 'home' ? 'text-white font-bold' : 'hover:text-white'} transition`}>
+                            <Home size={16} /> Home
+                        </button>
+                        <button onClick={() => handleCategoryClick('series')} className={`flex items-center gap-1 ${activeCategory === 'series' ? 'text-white font-bold' : 'hover:text-white'} transition`}>
+                            <Tv size={16} /> Series
+                        </button>
+                        <button onClick={() => handleCategoryClick('movie')} className={`flex items-center gap-1 ${activeCategory === 'movie' ? 'text-white font-bold' : 'hover:text-white'} transition`}>
+                            <Film size={16} /> Films
+                        </button>
+                        <button onClick={() => handleCategoryClick('new')} className={`flex items-center gap-1 ${activeCategory === 'new' ? 'text-white font-bold' : 'hover:text-white'} transition`}>
+                            <TrendingUp size={16} /> New & Popular
+                        </button>
                     </div>
                 </div>
 
